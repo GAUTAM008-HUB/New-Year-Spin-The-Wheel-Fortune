@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Year 2027 — Spin the Wheel!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --gold: #f5c84c;
+      --gold-light: #ffe799;
+      --gold-dark: #c9971a;
+      --card-bg: rgba(20, 27, 45, 0.85);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2440 0%, #0b0f19 60%, #05070d 100%);
+      color: var(--text-main);
+      font-family: 'Montserrat', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle starry background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(255, 231, 153, 0.5), transparent),
+        radial-gradient(2px 2px at 80% 15%, rgba(255, 255, 255, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 35% 75%, rgba(245, 200, 76, 0.4), transparent),
+        radial-gradient(2px 2px at 70% 80%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 50% 40%, rgba(255, 231, 153, 0.3), transparent),
+        radial-gradient(2px 2px at 90% 55%, rgba(255, 255, 255, 0.3), transparent),
+        radial-gradient(1.5px 1.5px at 10% 65%, rgba(245, 200, 76, 0.35), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 200, 76, 0.45);
+      background: rgba(245, 200, 76, 0.1);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      background: linear-gradient(135deg, #fff6d6 0%, #f5c84c 50%, #c9971a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* Wheel Wrapper */
+    .wheel-stage {
+      position: relative;
+      width: min(360px, 86vw);
+      height: min(360px, 86vw);
+      margin: 0 auto 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-glow {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 200, 76, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid var(--gold);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+      z-index: 10;
+    }
+
+    .pointer::after {
+      content: "";
+      position: absolute;
+      top: -28px;
+      left: -8px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 16px solid #fff3c4;
+    }
+
+    #wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 6px #1e293b,
+        0 0 0 10px var(--gold-dark),
+        0 16px 40px rgba(0, 0, 0, 0.7);
+      display: block;
+    }
+
+    .wheel-center-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffe799, #c9971a);
+      border: 4px solid #0f172a;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease, filter 0.15s ease;
+      z-index: 5;
+    }
+
+    .wheel-center-btn:hover:not(:disabled) {
+      transform: translate(-50%, -50%) scale(1.06);
+      filter: brightness(1.08);
+    }
+
+    .wheel-center-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ffe799 0%, #f5c84c 50%, #c9971a 100%);
+      color: #0b0f19;
+      border: none;
+      padding: 15px 38px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(245, 200, 76, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(245, 200, 76, 0.45);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      margin-top: 14px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 16, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #161f38 0%, #0d1324 100%);
+      border: 1px solid rgba(245, 200, 76, 0.45);
+      border-radius: 24px;
+      padding: 28px 22px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      transform: scale(0.9) translateY(14px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-image {
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      border: 2px solid rgba(245, 200, 76, 0.6);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .emoji-hero {
+      font-size: 3.4rem;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: bounce 1.8s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .modal-label {
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .prize-amount {
+      font-size: 3.4rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fff6d6 0%, #f5c84c 50%, #c9971a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 6px 0 12px;
+      line-height: 1;
+    }
+
+    .modal-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: #fff;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .modal-card p {
+      color: #cbd5e1;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .reveal-highlight {
+      background: linear-gradient(135deg, rgba(245, 200, 76, 0.15), rgba(236, 72, 153, 0.15));
+      border: 1px solid rgba(245, 200, 76, 0.4);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 22px;
+    }
+
+    .reveal-highlight .big-reveal {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffe799 0%, #f5c84c 55%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .reveal-highlight .due-note {
+      color: #e2e8f0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      margin-top: 28px;
+      font-size: 0.78rem;
+      color: rgba(148, 163, 184, 0.55);
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="container">
+    <div class="badge">Happy New Year 2027 ✨</div>
+    <h1>Spin the Wheel!</h1>
+    <p class="subtitle">Our special New Year's gift to our favorite cousins.<br>Spin to win between <strong>$10 and $50</strong>!</p>
+
+    <div class="wheel-stage">
+      <div class="wheel-glow"></div>
+      <div class="pointer"></div>
+      <canvas id="wheel" width="500" height="500"></canvas>
+      <button id="center-spin-btn" class="wheel-center-btn" aria-label="Spin the wheel">Spin</button>
+    </div>
+
+    <button id="spin-btn" class="btn-primary">Spin for 2027 Luck 🎆</button>
+    <footer>Made with love for the cousins • 2027</footer>
+  </main>
+
+  <!-- Modal -->
+  <div id="modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <!-- Step 1: Fake Prize Screen -->
+      <div id="step-prize">
+        <div class="emoji-hero">🎉</div>
+        <div class="modal-label">Winner! Happy 2027</div>
+        <div id="prize-display" class="prize-amount">$25</div>
+        <p>Congratulations! You won <strong id="prize-inline">$25</strong> in our New Year's giveaway. Tap below to claim your prize!</p>
+        <button id="claim-btn" class="btn-primary">Claim Prize 🎁</button>
+      </div>
+
+      <!-- Step 2: Pregnancy Reveal -->
+      <div id="step-reveal" class="hidden">
+        <div class="modal-label">Plot Twist • Surprise!</div>
+        <h2>Forget the Cash…</h2>
+        <img src="baby-reveal.jpg" alt="Baby GA coming soon in July 2027!" class="reveal-image" />
+        <div class="reveal-highlight">
+          <div class="big-reveal">We're Having a Baby!</div>
+          <div class="due-note">Baby GA • Coming July 2027! ✨</div>
+        </div>
+        <p>Our biggest gift of 2027 is on the way, and we couldn't wait to tell you! (Okay, fine… we still love you even more than the <span id="kept-amount">$25</span>. 😉)</p>
+        <button id="confetti-btn" class="btn-primary">Celebrate! 🥳</button>
+        <br />
+        <button id="replay-btn" class="btn-secondary">Spin Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Prize slices between $10 and $50
+    const segments = [
+      { label: '$10', value: '$10', color: '#1e3a5f', text: '#fff' },
+      { label: '$25', value: '$25', color: '#d4a024', text: '#0b0f19' },
+      { label: '$15', value: '$15', color: '#2b2d5b', text: '#fff' },
+      { label: '$50', value: '$50', color: '#f5c84c', text: '#0b0f19' },
+      { label: '$20', value: '$20', color: '#1e3a5f', text: '#fff' },
+      { label: '$35', value: '$35', color: '#b8860b', text: '#fff' },
+      { label: '$30', value: '$30', color: '#2b2d5b', text: '#fff' },
+      { label: '$40', value: '$40', color: '#f5c84c', text: '#0b0f19' }
+    ];
+
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const spinBtn = document.getElementById('spin-btn');
+    const centerSpinBtn = document.getElementById('center-spin-btn');
+    const modal = document.getElementById('modal');
+    const stepPrize = document.getElementById('step-prize');
+    const stepReveal = document.getElementById('step-reveal');
+    const prizeDisplay = document.getElementById('prize-display');
+    const prizeInline = document.getElementById('prize-inline');
+    const keptAmount = document.getElementById('kept-amount');
+    const claimBtn = document.getElementById('claim-btn');
+    const confettiBtn = document.getElementById('confetti-btn');
+    const replayBtn = document.getElementById('replay-btn');
+
+    const numSegments = segments.length;
+    const arc = (2 * Math.PI) / numSegments;
+    let currentRotation = 0; // radians
+    let isSpinning = false;
+    let wonPrize = '$25';
+
+    function drawWheel(rotation) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation);
+
+      for (let i = 0; i < numSegments; i++) {
+        const angle = i * arc;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, angle, angle + arc);
+        ctx.closePath();
+        ctx.fillStyle = segments[i].color;
+        ctx.fill();
+
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#0b0f19';
+        ctx.stroke();
+
+        // Text
+        ctx.save();
+        ctx.rotate(angle + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = segments[i].text;
+        ctx.font = '900 34px Montserrat, sans-serif';
+        ctx.fillText(segments[i].label, radius - 34, 0);
+        ctx.restore();
+      }
+
+      // Outer decorative bulbs
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * 2 * Math.PI;
+        const bx = Math.cos(a) * (radius - 4);
+        const by = Math.sin(a) * (radius - 4);
+        ctx.beginPath();
+        ctx.arc(bx, by, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = i % 2 === 0 ? '#fff6d6' : '#f5c84c';
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    drawWheel(currentRotation);
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      centerSpinBtn.disabled = true;
+
+      const extraSpins = 5 + Math.random() * 3; // 5 to 8 full spins
+      const targetOffset = Math.random() * 2 * Math.PI;
+      const totalDelta = extraSpins * 2 * Math.PI + targetOffset;
+      const startRotation = currentRotation;
+      const duration = 4500;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = easeOutCubic(progress);
+        currentRotation = startRotation + totalDelta * eased;
+        drawWheel(currentRotation);
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          // Determine winning slice at top pointer (-PI / 2)
+          const normalized = ((currentRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+          const pointerAngle = ((3 * Math.PI / 2) - normalized + 2 * Math.PI) % (2 * Math.PI);
+          const index = Math.floor(pointerAngle / arc) % numSegments;
+          wonPrize = segments[index].value;
+
+          prizeDisplay.textContent = wonPrize;
+          prizeInline.textContent = wonPrize;
+          keptAmount.textContent = wonPrize;
+
+          stepPrize.classList.remove('hidden');
+          stepReveal.classList.add('hidden');
+          setTimeout(() => {
+            modal.classList.add('active');
+            launchConfetti(60);
+            isSpinning = false;
+            spinBtn.disabled = false;
+            centerSpinBtn.disabled = false;
+          }, 300);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    spinBtn.addEventListener('click', spinWheel);
+    centerSpinBtn.addEventListener('click', spinWheel);
+
+    claimBtn.addEventListener('click', () => {
+      stepPrize.classList.add('hidden');
+      stepReveal.classList.remove('hidden');
+      launchConfetti(180);
+    });
+
+    confettiBtn.addEventListener('click', () => {
+      launchConfetti(140);
+    });
+
+    replayBtn.addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+
+    // Simple Canvas Confetti
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+    let confettiAnimating = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 100) {
+      const colors = ['#f5c84c', '#ffe799', '#f472b6', '#60a5fa', '#ffffff', '#34d399'];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
+          y: window.innerHeight * 0.4,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 14 - 4,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          gravity: 0.35,
+          alpha: 1
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(updateConfetti);
+      }
+    }
+
+    function updateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter(p => p.alpha > 0.02 && p.y < confettiCanvas.height + 40);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.vRot;
+        p.alpha -= 0.008;
+
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(p.alpha, 0);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rotation * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      }
+
+      if (particles.length > 0) {
+        requestAnimationFrame(updateConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+  </script>
+</body>
+</html>
